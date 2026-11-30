@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wikipedia
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wikipedia
+  template:
+    metadata:
+      labels:
+        app: wikipedia
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 100
+      volumes:
+        - name: pages
+          emptyDir: {}
+      initContainers:
+        - name: fetch-kubernetes
+          image: curlimages/curl:8.12.1
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              mkdir -p /pages/www
+              curl --fail --location --silent --show-error --max-time 60 \
+                --output /pages/www/index.html https://en.wikipedia.org/wiki/Kubernetes
+              test -s /pages/www/index.html
+          volumeMounts:
+            - name: pages
+              mountPath: /pages
+      containers:
+        - name: nginx
+          image: nginx:stable-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            - name: pages
+              mountPath: /usr/share/nginx/html
+              subPath: www
+              readOnly: true
+        - name: refresh-wikipedia
+          image: curlimages/curl:8.12.1
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              while true; do
+                random=$(od -An -N2 -tu2 /dev/urandom)
+                delay=$((300 + random % 601))
+                echo "Next refresh in $delay seconds"
+                sleep "$delay"
+                if curl --fail --location --silent --show-error --max-time 60 \
+                    --output /pages/download.html https://en.wikipedia.org/wiki/Special:Random \
+                    && test -s /pages/download.html; then
+                  mv /pages/download.html /pages/www/index.html
+                  echo "Published a random Wikipedia page"
+                else
+                  rm -f /pages/download.html
+                  echo "Refresh failed; keeping the current page" >&2
+                fi
+              done
+          volumeMounts:
+            - name: pages
+              mountPath: /pages
