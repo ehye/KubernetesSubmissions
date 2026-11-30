@@ -1,0 +1,24 @@
+# Render from the repository root:
+# helm template kiali kiali-server --repo https://kiali.org/helm-charts --version 2.34.1 -n istio-system -f istio/kiali.yaml
+auth:
+  strategy: anonymous
+deployment:
+  view_only_mode: true
+server:
+  web_root: /kiali
+external_services:
+  prometheus:
+    url: http://prometheus-server.monitoring.svc:80
+  grafana:
+    enabled: true
+    internal_url: http://grafana.monitoring.svc:80
+    external_url: http://localhost:3000
+    auth:
+      type: bearer
+      token: secret:kiali-grafana:token
+    dashboards:
+      - name: Istio Mesh Dashboard
+      - name: Istio Ztunnel Dashboard
+      - name: Istio Control Plane Dashboard
+  tracing:
+    enabled: false
