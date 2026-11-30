@@ -14,6 +14,7 @@ async function requestCount(url: string): Promise<string> {
 interface ConfigOptions {
   informationFile?: string;
   message?: string;
+  greeterUrl?: string;
 }
 
 export function createApp(filePath: string, pingPongUrl = 'http://127.0.0.1:3001/pings', config: ConfigOptions = {}) {
@@ -66,14 +67,30 @@ export function createApp(filePath: string, pingPongUrl = 'http://127.0.0.1:3001
       configOutput += `env variable: MESSAGE=${config.message}\n`;
     }
 
+    let count: string;
     try {
-      const count = await requestCount(pingPongUrl);
-      response.writeHead(200, headers);
-      response.end(`${configOutput}${content.trimEnd()}.\nPing / Pongs: ${count}\n`);
+      count = await requestCount(pingPongUrl);
     } catch (error) {
       console.error(error);
       response.writeHead(503, { ...headers, 'Retry-After': '1' });
       response.end('Ping-pong is temporarily unavailable\n');
+      return;
     }
+
+    let output = `${configOutput}${content.trimEnd()}.\nPing / Pongs: ${count}\n`;
+    if (config.greeterUrl) {
+      try {
+        const greeting = await fetch(config.greeterUrl, { signal: AbortSignal.timeout(3_000) });
+        if (!greeting.ok) throw new Error(`Greeter returned HTTP ${greeting.status}`);
+        output += `greetings: ${(await greeting.text()).trimEnd()}\n`;
+      } catch (error) {
+        console.error(error);
+        response.writeHead(503, { ...headers, 'Retry-After': '1' });
+        response.end(`${output}greetings: temporarily unavailable\n`);
+        return;
+      }
+    }
+    response.writeHead(200, headers);
+    response.end(output);
   });
 }

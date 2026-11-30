@@ -1,0 +1,23 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: greeter-waypoint
+spec:
+  gatewayClassName: istio-waypoint
+  listeners:
+    - name: mesh
+      port: 15008
+      protocol: HBONE
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: greeter
+spec:
+  hosts: [greeter]
+  http:
+    - route:
+        - destination: {host: greeter-svc-1}
+          weight: 75
+        - destination: {host: greeter-svc-2}
+          weight: 25
