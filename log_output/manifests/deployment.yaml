@@ -14,6 +14,7 @@ spec:
     metadata:
       labels:
         app: log-output
+        istio.io/dataplane-mode: ambient
     spec:
       containers:
         - name: writer
@@ -58,6 +59,8 @@ spec:
               value: /shared/log.txt
             - name: PING_PONG_URL
               value: http://ping-pong-svc:2345/pings
+            - name: GREETER_URL
+              value: http://greeter/
           ports:
             - containerPort: 3000
           readinessProbe:

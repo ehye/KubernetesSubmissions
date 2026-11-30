@@ -10,6 +10,7 @@ if (!/^\d+$/.test(portValue) || !Number.isInteger(port) || port > 65535) {
   const server = createApp(process.env.LOG_FILE ?? './data/log.txt', process.env.PING_PONG_URL, {
     informationFile: process.env.INFORMATION_FILE,
     message: process.env.MESSAGE,
+    greeterUrl: process.env.GREETER_URL,
   });
 
   server.on('error', (error: Error) => {

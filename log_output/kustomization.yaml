@@ -7,6 +7,8 @@ resources:
   - manifests/service.yaml
   - manifests/gateway.yaml
   - manifests/route.yaml
+  - manifests/greeter.yaml
+  - manifests/greeter-routing.yaml
 images:
   - name: log-output
-    newTag: "3.4"
+    newTag: "5.3"
