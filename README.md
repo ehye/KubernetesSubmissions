@@ -67,3 +67,4 @@
 - [5.4.](https://github.com/ehye/KubernetesSubmissions/tree/5.4/wikipedia)
 - [5.6.](https://github.com/ehye/KubernetesSubmissions/tree/5.6/knative)
 - [5.7.](https://github.com/ehye/KubernetesSubmissions/tree/5.7/knative)
+- [5.8.](https://github.com/ehye/KubernetesSubmissions/tree/5.8/knative)
